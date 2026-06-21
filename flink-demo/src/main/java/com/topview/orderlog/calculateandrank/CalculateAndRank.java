@@ -8,7 +8,8 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.source.RichSourceFunction;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -43,9 +44,9 @@ public class CalculateAndRank {
 
         KeyedStream<OrderMessage, String> keyedStream = stream.keyBy(OrderMessage::getCustomerId);
 
-        // 统计订单总数，金额
+        // 统计每个用户订单总数，金额
         Calculate.calculate(keyedStream).print("calculate");
-        // 金额top排名
+        // 每个用户订单金额top排名
         Rank.rank(keyedStream).print("rank");
 
         env.execute("order-log-calculate-and-rank");
@@ -53,12 +54,18 @@ public class CalculateAndRank {
 
     public static class OrderSource extends RichSourceFunction<OrderMessage> {
 
+        private static final String INPUT_RESOURCE = "input/order.txt";
         private volatile boolean running = true;
 
         @Override
         public void run(SourceContext<OrderMessage> ctx) throws Exception {
-            String inputPath = "input/order.txt";
-            try (BufferedReader reader = new BufferedReader(new FileReader(inputPath))) {
+            InputStream inputStream = Thread.currentThread()
+                    .getContextClassLoader()
+                    .getResourceAsStream(INPUT_RESOURCE);
+            if (inputStream == null) {
+                throw new IllegalStateException("Resource not found: " + INPUT_RESOURCE);
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 String line;
                 while (running && (line = reader.readLine()) != null) {
                     String[] parts = line.split(",");
