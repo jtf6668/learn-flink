@@ -1,0 +1,32 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Maven / Java build output
+target/
+*/target/
+
+# Local Maven caches and machine-specific Maven config
+.m2repo/
+*/.m2repo/
+.mvn/settings.xml
+*/.mvn/settings.xml
+
+# Flink runtime output
+checkpoints/
+*/checkpoints/
+
+# OS / temp files
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Local generated helper files
+effective-pom
+effective-pom.xml
+
+# Accidental scratch files currently in workspace
+`Add
+`Resources
